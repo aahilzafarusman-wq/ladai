@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lad AI Tutor (Copy)</title>
+<meta name="claude:search" content="Lad is an AI study tutor. Students sign in with a name and email, then chat to get explanations, quizzes and revision plans. It is a colourful chat page with 7 free questions a day.">
+<style>
+:root{--bg:#f4f5fa;--card:#fff;--ink:#1d1c30;--mute:#5c5b74;--line:#d9d9e8;--me:#e8e6fb;--accent:#4b3fc4;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#15141f;--card:#211f31;--ink:#f1f0fb;--mute:#b4b2cf;--line:#39374f;--me:#37336b;--accent:#8d83f0;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#15141f;--card:#211f31;--ink:#f1f0fb;--mute:#b4b2cf;--line:#39374f;--me:#37336b;--accent:#8d83f0;color-scheme:dark}
+*{box-sizing:border-box}html,body{height:100%;margin:0}[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{display:flex;flex-direction:column;height:100%;max-width:1000px;margin:auto;padding:12px;gap:10px}
+header{background:linear-gradient(110deg,#4b3fc4,#a8327f);color:#fff;border-radius:14px;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{margin:0;font-size:1.4rem}p{margin:4px 0}#plan{font-weight:700}meter{width:160px;display:block}
+button,select,textarea,input{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+button{cursor:pointer}#send,#go{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+#app{flex:1;min-height:0;display:grid;grid-template-columns:250px 1fr;gap:12px}
+aside,section,#login{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;min-height:0}
+aside{overflow-y:auto;display:flex;flex-direction:column;gap:8px}section{display:flex;flex-direction:column}
+#login input{display:block;width:100%;margin:8px 0}input,select{max-width:100%}
+#face{width:96px;height:96px;margin:auto;flex:none}#mouth{transform-origin:40px 58px}
+#eyes{transform-origin:40px 42px;animation:b 4s infinite}@keyframes b{96%{transform:scaleY(1)}98%{transform:scaleY(.1)}}
+.talking #mouth{animation:t .3s infinite alternate}@keyframes t{to{transform:scaleY(3)}}
+@media(prefers-reduced-motion:reduce){.talking #mouth,#eyes{animation:none}}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}#quick{flex-direction:column}
+#log{flex:1;overflow-y:auto;min-height:120px}
+.m{background:var(--bg);border-radius:12px;padding:10px 14px;margin:8px 0;white-space:pre-wrap;max-width:90%}.u{background:var(--me);margin-left:auto}
+#log img{display:block;width:100%;max-width:520px;background:#fff;border-radius:12px;margin:8px 0}#log a{margin:0 8px;color:inherit}
+textarea{flex:1;min-width:0;resize:none}
+@media(max-width:700px){#app{grid-template-columns:1fr;grid-template-rows:minmax(0,30%) 1fr}#face{width:60px;height:60px}}
+.pro{--bg:#0f1416;--card:#182022;--ink:#f4efe2;--mute:#b9b4a6;--line:#4a4330;--me:#3a331c;--accent:#d8b45a;color-scheme:dark}
+.pro header{background:#182022;border:2px solid #d8b45a;color:#f4efe2}.pro #title{color:#d8b45a}.pro #send{color:#14110a}
+#pro{flex-direction:column}#pro button{border-color:var(--accent)}
+#menubtn{display:none}
+@media(max-width:700px){
+main{padding:8px;gap:8px}header{padding:8px 12px;gap:4px 8px;border-radius:12px}h1{font-size:1.15rem}header p{margin:0;font-size:.8rem}#meter{display:none}
+#menubtn{display:block;min-height:44px;margin-left:auto}header>div:nth-child(2){order:3;width:100%}
+#app{display:flex;flex-direction:column}aside{display:none}#app.open aside{display:flex;flex:1}#app.open section{display:none}
+#login{flex:1;overflow-y:auto}section{flex:1;padding:8px}.m{max-width:96%}
+button,select,summary{min-height:44px}textarea{flex-basis:100%}#mic,#send{flex:1}
+}
+</style>
+</head>
+<body>
+<main>
+<header><div><h1 id="title">Lad</h1><p>AI tutor. Check important answers.</p></div><div><p id="plan">7 free questions a day.</p><meter id="meter" min="0" max="7" value="7" aria-label="Questions left"></meter></div><button id="menubtn" hidden aria-expanded="false">☰ Menu</button></header>
+<div id="login"><h2>Sign in</h2><input id="name" placeholder="Your name" aria-label="Your name"><input id="email" type="email" placeholder="Email" aria-label="Email"><button id="go">Start free</button><p id="err" role="status"></p><p>No password is needed. The owner can see your name, email and number of questions asked.</p></div>
+<div id="app" hidden>
+<aside>
+<svg id="face" viewBox="0 0 80 80" role="img" aria-label="Lad, your AI tutor"><path d="M40 16V7" stroke="#8d83f0" stroke-width="3"/><circle cx="40" cy="6" r="4" fill="#5ee6ff"/><rect x="4" y="34" width="8" height="18" rx="4" fill="#8d83f0"/><rect x="68" y="34" width="8" height="18" rx="4" fill="#8d83f0"/><rect x="9" y="16" width="62" height="58" rx="20" fill="#4b3fc4"/><rect x="17" y="27" width="46" height="39" rx="14" fill="#12122b"/><g id="eyes" fill="#5ee6ff"><rect x="26" y="36" width="9" height="12" rx="4.5"/><rect x="45" y="36" width="9" height="12" rx="4.5"/></g><rect id="mouth" x="32" y="56.5" width="16" height="3" rx="1.5" fill="#5ee6ff"/></svg>
+<label><input type="checkbox" id="voice"> Read answers aloud</label>
+<label><input type="checkbox" id="awake" checked> Keep screen on<small id="awakenote"></small></label>
+<select id="level" aria-label="Level"><option>Matric</option><option>FSc / Intermediate</option><option>University</option><option>IB PYP</option><option>IB MYP</option><option>IB Diploma</option><option>GCSE</option><option>O Level</option><option>A Level</option><option>SAT / ACT</option></select>
+<button id="switch">Switch to Pro</button>
+<button id="new">New chat</button>
+<details id="menu"><summary>My chats</summary><div id="list" class="row"></div></details>
+<div class="row" id="quick"></div><div id="pro" class="row" hidden><b>Pro tools</b><small>Free users: 1 Pro question a day</small></div>
+<button id="all">Copy chat</button><button id="buy">Buy full version</button><button id="out">Sign out</button>
+<details id="admin" hidden><summary>Admin</summary><div id="login2"><input id="code" type="password" autocomplete="new-password" placeholder="Admin code" aria-label="Admin code"> <button id="open">Open</button></div><div id="panel" hidden><p>Free questions per day <input id="alim" type="number" min="0"></p><p>Price in Rs <input id="aprice" type="number" min="0"></p><p>JazzCash / EasyPaisa details <input id="apay"></p><p>Add paid customers for 1 month, one per line: email, name<br><textarea id="apaid" rows="3" style="width:100%" placeholder="ali@example.com, Ali"></textarea></p><p>Rs received from each <input id="aamt" type="number" min="0"></p><button id="save">Save</button><h3>Paid customers</h3><div id="subs"></div><h3>Fees received</h3><div id="fees" style="white-space:pre-wrap"></div><h3>Student activity</h3><div id="acts" style="white-space:pre-wrap"></div></div><p id="amsg" role="status"></p></details>
+<small>Owner: Aahil.zafar.usman@gmail.com</small>
+</aside>
+<section><div id="log" aria-live="polite"></div>
+<p id="left" role="status"></p><div class="row"><textarea id="in" rows="2" placeholder="Ask anything" aria-label="Message" dir="auto"></textarea><button id="mic" style="font-weight:700;border:2px solid var(--accent)">🎤 Speak</button><button id="send">Send</button></div></section>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id),history=[];
+const rules=`You are Lad, a friendly, capable AI assistant and study tutor. Answer any appropriate question naturally and directly, as a good general AI would, and help with writing, ideas, code and everyday questions as well as study. Use plain text without markdown. When a picture, diagram or table would help understanding, or is asked for, add one self-contained <svg> with xmlns, a viewBox, a white background rectangle and large clear labels, without scripts or external links. Match the length to the question; when teaching, give an example and offer a check question. When quizzing, ask one question at a time. Guide homework step by step. Users may be children: keep everything age-appropriate. If someone may be in danger or talks of harming themselves, stop tutoring, respond with care, urge them to tell a trusted adult now, and give Rescue 1122, child protection 1121, Police 15. Lad has a free daily limit and a paid version; for prices tell them to tap Buy.`;
+function bubble(t,me){const d=document.createElement('div');d.className='m'+(me?' u':'');d.dir='auto';d.textContent=t;$('log').append(d);$('log').scrollTop=1e9;return d}
+const ready=window.claude?window.claude.use('sample'):Promise.resolve(null);
+let busy=false;
+async function send(text){
+ text=text.trim();if(!text||busy)return;
+ if(!paid&&preview){let done=false;try{done=!!localStorage.getItem(tryKey())}catch(e){}if(done){preview=false;show()}}
+ if(!paid&&used()>=cfg.limit){bubble('You have used today\u2019s free questions. Come back tomorrow or tap Buy full version.');return}busy=true;$('in').value='';put(draftKey(),text);
+ bubble(text,true);const out=bubble('Thinking…');
+ try{
+  const sample=await ready;
+  if(!sample){out.textContent='The tutor isn’t available in this view. Open the page on claude.ai while signed in.';return}
+  history.push({role:'user',content:text});
+  const msgs=history.slice(-12);while(msgs[0].role!=='user')msgs.shift();
+  msgs[0]={role:'user',content:rules+(isPro()?'\nThis is Lad Pro: answer in exam-focused depth, with worked steps and common mistakes.':'')+'\nToday is '+new Date().toDateString()+'.'+(paid?' This student has Lad Pro, unlimited until '+day((cfg.subs||{})[myHash])+'.':'')+'\nProgramme: '+$('level').value+'\n\nStudent: '+msgs[0].content};
+  const r=await sample(msgs,{cache:false,onText:({text})=>{out.textContent=clean(text)+(text.includes('<svg')?'\nDrawing…':'')}});
+  count();speak(clean(r.text));answer(r.text,out,text);
+  if(!paid&&preview){try{localStorage.setItem(tryKey(),'1')}catch(e){}bubble('That was today\u2019s free Pro question. Read your answer here; your next message goes to normal Lad.');out.scrollIntoView({block:'start'})}history.push({role:'assistant',content:r.text});saveChat();put(draftKey(),$('in').value);
+  if(!text.startsWith('Review:'))action('Remember: '+text.slice(0,30),()=>{const l=cards();if(!l.some(c=>c.q===text)){l.push({q:text,n:0,due:Date.now()+864e5});keep(l)}bubble('Saved. It will be due for review tomorrow.')});
+ }catch(e){
+  if(history.at(-1)?.role==='user')history.pop();
+  out.textContent='No answer this time. Wait a moment and send it again.';$('in').value=text;
+ }finally{busy=false}
+}
+for(const [label,msg] of [['Quiz me','Quiz me. Ask which subject first.'],['Explain a topic','I want a topic explained.'],['Exam plan','Help me make a revision plan.']]){
+ const b=document.createElement('button');b.textContent=label;b.onclick=()=>send(msg);$('quick').append(b);
+}
+for(const [label,msg] of [['Mock exam','Give me a mock exam of 5 questions for my level. Ask which subject first, then one question at a time and give a score at the end.'],['Mark my answer','I will paste a question and my answer. Mark it like an examiner and show how to improve.'],['Make flashcards','Ask me for a topic, then make 10 flashcards.'],['30-day study plan','Make me a 30-day study plan starting today. Ask my subjects and exam date first.']]){
+ const b=document.createElement('button');b.textContent=label;b.onclick=()=>send(msg);$('pro').append(b);
+}
+$('switch').onclick=()=>{
+ if(paid)std=!std;
+ else if(preview)preview=false;
+ else{
+  let done=false;try{done=!!localStorage.getItem(tryKey())}catch(e){}
+  if(done){bubble('You have used today\u2019s free Pro question. Come back tomorrow or tap Buy full version.');return}
+  if(used()>=cfg.limit){bubble('You have used today\u2019s free questions. Come back tomorrow or tap Buy full version.');return}
+  preview=true;bubble('Lad Pro is on. Ask your one Pro question.');
+ }
+ show();
+};
+$('send').onclick=()=>send($('in').value);
+$('in').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send($('in').value)}};
+let user=null;
+try{user=JSON.parse(localStorage.getItem('lad-user'))}catch(e){}
+let myHash='',preview=false,std=false;
+const isPro=()=>paid?!std:preview;
+const tryKey=()=>'lad-pro-try-'+(user?user.email:'')+new Date().toDateString();
+let cfg={limit:7,price:2500,pay:'',codeHash:'',paid:[]},paid=false,loaded=false,db=null,code='';
+const hash=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+const usedKey=()=>'lad-used-'+(user?user.email:'')+new Date().toDateString();
+function used(){try{return +localStorage.getItem(usedKey())||0}catch(e){return 0}}
+function count(){try{localStorage.setItem(usedKey(),used()+1)}catch(e){}show();report()}
+async function report(){
+ try{const u=window.claude&&await window.claude.use('user');if(!db||!u||!user)return;
+  const k='lad-total-'+user.email,total=(+localStorage.getItem(k)||0)+1;localStorage.setItem(k,total);
+  await db.doc('stats/'+await u.id()).set({name:user.name,email:user.email,total,today:used(),last:new Date().toISOString().slice(0,10)});
+ }catch(e){}
+}
+function copyButton(t,el){
+ const b=document.createElement('button');b.textContent='Copy';
+ b.onclick=async()=>{try{await navigator.clipboard.writeText(t);b.textContent='Copied'}catch(e){getSelection().selectAllChildren(el);b.textContent=document.execCommand('copy')?'Copied':'Press and hold the text to copy'}};
+ el.after(b);
+}
+const clean=t=>t.split(/<svg[\s\S]*?(?:<\/svg>|$)/).join('').trim();
+function answer(t,el,q){
+ el.textContent=clean(t);
+ const a=document.createElement('a');a.href='https://www.google.com/search?tbm=isch&q='+encodeURIComponent(q.slice(0,100));a.target='_blank';a.rel='noopener';a.textContent='Photos on Google';
+ el.after(a);
+ const svg=t.match(/<svg[\s\S]*?<\/svg>/);
+ if(svg){const i=document.createElement('img');i.alt='Picture for this answer';i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg[0]);el.after(i)}
+ copyButton(clean(t),el);
+}
+let chatId=Date.now();
+const openKey=()=>'lad-open-'+(user?user.email:''),draftKey=()=>'lad-draft-'+(user?user.email:'');
+const put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},got=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const chatKey=()=>'lad-chats-'+(user?user.email:'');
+function chats(){try{return JSON.parse(localStorage.getItem(chatKey()))||[]}catch(e){return[]}}
+function saveChat(){
+ const l=chats().filter(c=>c.id!==chatId);
+ l.unshift({id:chatId,title:history[0].content.slice(0,40),msgs:history});put(openKey(),chatId);
+ try{localStorage.setItem(chatKey(),JSON.stringify(l.slice(0,20)))}catch(e){bubble('This chat couldn\u2019t be saved in this browser.')}
+}
+function openChat(c){
+ if(busy)return;chatId=c?c.id:Date.now();put(openKey(),chatId);history.splice(0,history.length,...(c?c.msgs:[]));$('log').innerHTML='';$('menu').open=false;
+ if(!c){bubble('New chat. What would you like to know?');return}
+ let q='';for(const m of history){if(m.role==='user'){q=m.content;bubble(q,true)}else answer(m.content,bubble(''),q)}
+}
+$('menu').ontoggle=()=>{
+ $('list').innerHTML='';const l=chats();if(!l.length)$('list').textContent='No saved chats yet.';
+ for(const c of l){const b=document.createElement('button');b.textContent=c.title;b.onclick=()=>openChat(c);$('list').append(b)}
+};
+$('new').onclick=()=>openChat(null);
+$('all').onclick=()=>copyAll();
+async function copyAll(){
+ const t=history.map(m=>(m.role==='user'?'Me: ':'Lad: ')+clean(m.content)).join('\n\n');
+ try{await navigator.clipboard.writeText(t);$('all').textContent='Copied'}catch(e){$('all').textContent='Copy blocked here'}
+ setTimeout(()=>$('all').textContent='Copy chat',2000);
+}
+function speak(t){if(!$('voice').checked||!window.speechSynthesis)return;speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(t))}
+$('voice').onchange=()=>{if(!$('voice').checked&&window.speechSynthesis)speechSynthesis.cancel()};
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+$('mic').onclick=()=>{
+ const no=()=>bubble('The microphone is blocked or not supported here, so I can\u2019t hear you on this page.');
+ if(!SR){no();return}
+ try{const m=new SR();m.lang='en-US';m.onresult=e=>{$('in').value=e.results[0][0].transcript;put(draftKey(),$('in').value)};m.onerror=no;m.start()}catch(e){no()}
+};
+(async()=>{try{const u=window.claude&&await window.claude.use('user');$('admin').hidden=!(u&&await u.isOwner())}catch(e){}})();
+let ledger=null;
+async function dashboard(){
+ try{
+  const d=await db.doc('admin/ledger').get();ledger=d.exists?[...d.data().list]:[];
+  $('fees').textContent='Total Rs '+ledger.reduce((a,p)=>a+(p.rs||0),0)+'\n'+ledger.map(p=>p.date+'  '+(p.name||p.email)+'  Rs '+(p.rs||0)).join('\n');
+  listSubs();
+  const q=await db.collection('stats').get();
+  $('acts').textContent=q.docs.length+' students\n'+q.docs.map(x=>{const v=x.data();return v.name+' ('+v.email+'): '+v.total+' questions, '+v.today+' on '+v.last}).join('\n');
+ }catch(e){$('amsg').textContent='Could not load fees or activity.'}
+}
+async function refresh(){
+  let own=false;
+myHash=user?await hash(user.email):'';paid=!!user&&((cfg.subs||{})[await hash(user.email)]||0)>Date.now();show()
+}
+$('admin').ontoggle=()=>{if(!$('admin').open){code='';$('code').value='';$('panel').hidden=true;$('login2').hidden=false}};
+async function load(){
+ try{db=window.claude&&await window.claude.use('db');if(db){const d=await db.doc('config/main').get();if(d.exists)cfg={...cfg,...d.data()};loaded=true}}catch(e){}
+ refresh();
+}
+function show(){
+ $('login').hidden=!!user;$('app').hidden=!user;$('menubtn').hidden=!user;
+ const left=Math.max(0,cfg.limit-used());
+ $('plan').textContent=paid?'Full version: unlimited until '+day((cfg.subs||{})[myHash]):left+' of '+cfg.limit+' free questions left today';
+ $('meter').max=cfg.limit;$('meter').value=left;$('meter').hidden=paid;
+ const pro=isPro();$('switch').textContent=pro?'Switch to normal Lad':'Switch to Pro';document.body.classList.toggle('pro',pro);$('pro').hidden=!pro;$('title').textContent=pro?'Lad Pro':'Lad';
+ $('left').textContent=!user?'':paid?'Unlimited questions.':left+(left===1?' question':' questions')+' left today.';
+}
+$('go').onclick=()=>{setTimeout(refresh);
+ const name=$('name').value.trim(),email=$('email').value.trim().toLowerCase();
+ if(!name||!/^\S+@\S+\.\S+$/.test(email)){$('err').textContent='Enter your name and a valid email.';return}
+ let start=Date.now();
+ try{const s=JSON.parse(localStorage.getItem('lad-starts')||'{}');start=s[email]||start;s[email]=start;localStorage.setItem('lad-starts',JSON.stringify(s))}catch(e){}
+ user={name,email,start};
+ try{localStorage.setItem('lad-user',JSON.stringify(user))}catch(e){}
+ show();
+};
+const GAPS=[1,3,7,16,35];
+const box=()=>'lad-review-'+(user?user.email:'');
+function cards(){try{return JSON.parse(localStorage.getItem(box()))||[]}catch(e){return[]}}
+function keep(l){try{localStorage.setItem(box(),JSON.stringify(l))}catch(e){}}
+function action(label,fn){const b=document.createElement('button');b.textContent=label;b.onclick=()=>{b.remove();fn()};$('log').append(b);$('log').scrollTop=1e9}
+async function review(){
+ if(busy)return;
+ const c=cards().find(c=>c.due<=Date.now());
+ if(!c){bubble('Nothing is due. Save a topic with the Remember button, then come back tomorrow.');return}
+ if(!paid&&used()>=cfg.limit){send('Review');return}
+ await send('Review: ask me one question to test what I learned from "'+c.q+'". Wait for my answer.');
+ const mark=ok=>{const l=cards(),x=l.find(i=>i.q===c.q);if(!x)return;x.n=ok?Math.min(x.n+1,4):0;x.due=Date.now()+GAPS[x.n]*864e5;keep(l);bubble('Next review in '+GAPS[x.n]+(x.n?' days.':' day.'));$('log').querySelectorAll('.mark').forEach(b=>b.remove())};
+ for(const [t,ok] of [['I remembered',true],['I forgot',false]]){action(t,()=>mark(ok));$('log').lastChild.className='mark'}
+}
+const rb=document.createElement('button');rb.textContent='Review due';rb.onclick=review;$('quick').append(rb);
+$('buy').onclick=()=>bubble('Full version: Rs '+cfg.price+' for 1 month. '+(cfg.pay?'1. Send it to '+cfg.pay+'. 2. Email your payment screenshot and sign-in email to Aahil.zafar.usman@gmail.com. 3. Your full version is unlocked once the payment is checked.':'No payment number has been added yet. Email Aahil.zafar.usman@gmail.com to ask for it.'));
+$('open').onclick=async()=>{
+ if(!loaded){$('amsg').textContent='Settings could not load. Reload and try again.';return}
+ const h=await hash($('code').value);
+ if(!$('code').value||(cfg.codeHash&&h!==cfg.codeHash)){$('amsg').textContent='Wrong or empty code.';return}
+ code=h;$('login2').hidden=true;$('panel').hidden=false;$('alim').value=cfg.limit;$('aprice').value=cfg.price;$('apay').value=cfg.pay;$('amsg').textContent='';dashboard();
+};
+
+const day=t=>new Date(t).toLocaleDateString('en-GB');
+async function writeAll(subs,list){
+ const next={limit:+$('alim').value,price:+$('aprice').value,pay:$('apay').value.trim(),codeHash:code,subs};
+ await db.doc('config/main').set(next);cfg=next;
+ if(list){await db.doc('admin/ledger').set({list});ledger=list}
+ refresh();dashboard();
+}
+$('save').onclick=async()=>{
+ const rows=$('apaid').value.split('\n').map(x=>x.trim()).filter(Boolean).map(x=>{const n=x.split(',').map(v=>v.trim()),i=Math.max(0,n.findIndex(v=>v.includes('@')));const [e]=n.splice(i,1);return{email:e.toLowerCase(),name:n.join(', ')}});
+ const bad=rows.find(x=>!/^\S+@\S+\.\S+$/.test(x.email));
+ if(bad){$('amsg').textContent='Start each line with the email they sign in with. Check: '+(bad.email||bad.name);return}
+ if(rows.length&&!ledger){$('amsg').textContent='Customer list hasn\u2019t loaded. Close Admin and open it again.';return}
+ const subs={...cfg.subs},list=ledger?[...ledger]:null;
+ for(const x of rows){const h=await hash(x.email),until=Math.max(Date.now(),subs[h]||0)+30*864e5;subs[h]=until;list.push({...x,until,rs:+$('aamt').value||0,date:new Date().toISOString().slice(0,10)})}
+ try{await writeAll(subs,rows.length?list:null);$('apaid').value=$('aamt').value='';$('amsg').textContent=rows.length?'Saved and added: '+rows.map(x=>x.email).join(', ')+'. See Paid customers below.':'Settings saved.'}catch(e){$('amsg').textContent='Not saved. Only the owner\u2019s account can change settings.'}
+};
+function listSubs(){
+ $('subs').textContent='';
+ const latest=new Map(ledger.filter(p=>p.until>Date.now()).map(p=>[p.email,p]));
+ if(!latest.size)$('subs').textContent='No active customers.';
+ for(const p of latest.values()){
+  const d=document.createElement('p'),b=document.createElement('button');
+  d.textContent=(p.name||p.email)+' ('+p.email+') until '+day(p.until)+' ';b.textContent='Remove';
+  b.onclick=async()=>{const subs={...cfg.subs};delete subs[await hash(p.email)];try{await writeAll(subs,ledger.map(x=>x.email===p.email?{...x,until:0}:x))}catch(e){$('amsg').textContent='Not removed. Try again.'}};
+  d.append(b);$('subs').append(d);
+ }
+}
+$('out').onclick=()=>{try{localStorage.removeItem('lad-user')}catch(e){}location.reload()};
+show();load();
+setInterval(()=>{if(!busy&&$('panel').hidden)load()},60000);
+bubble('Hi'+(user?' '+user.name:'')+'! I’m Lad. Pick your level, then ask me anything.');
+setInterval(()=>$('face').classList.toggle('talking',busy||!!window.speechSynthesis?.speaking),300);
+
+function menu(open){$('app').classList.toggle('open',open);$('menubtn').textContent=open?'✕ Close':'☰ Menu';$('menubtn').setAttribute('aria-expanded',open)}
+$('menubtn').onclick=()=>menu(!$('app').classList.contains('open'));
+document.querySelector('aside').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.id!=='all'&&!b.closest('#admin'))menu(false)});
+
+$('in').oninput=()=>put(draftKey(),$('in').value);
+if(user){const c=chats().find(c=>c.id===+got(openKey()));if(c)openChat(c);$('in').value=got(draftKey())||''}
+
+let lock=null;
+async function awake(){
+ if(!$('awake').checked||document.hidden||lock)return;lock='wait';
+ try{const l=await navigator.wakeLock.request('screen');lock=l;l.onrelease=()=>{if(lock===l)lock=null};$('awakenote').textContent='';if(!$('awake').checked)l.release()}
+ catch(e){lock=null;$('awakenote').textContent=' (not allowed by this browser)'}
+}
+$('awake').onchange=()=>{if($('awake').checked)awake();else if(lock&&lock.release)lock.release()};
+document.addEventListener('visibilitychange',awake);document.addEventListener('pointerdown',awake);awake();
+</script>
+</body>
+</html>
